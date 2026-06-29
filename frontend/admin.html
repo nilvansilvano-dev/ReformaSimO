@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ReformaSim — Administração</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app-layout">
+
+<!-- Mobile overlay -->
+<div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">
+        <span class="logo-name">Reforma<span class="logo-name-sim">Sim</span></span>
+      </div>
+      <div class="logo-slogan">Inteligência Tributária</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Principal</div>
+      <a href="index.html" class="nav-item">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+        Simulador
+      </a>
+      <a href="lei214.html" class="nav-item">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        LC 214/2025
+      </a>
+      <div class="nav-section-label">Configuração</div>
+      <a href="admin.html" class="nav-item active" id="nav-admin">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Administração
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div class="user-avatar" id="sidebar-avatar">?</div>
+        <div class="user-info">
+          <div class="user-name" id="sidebar-nome">Usuário</div>
+          <div class="user-role" id="sidebar-role">Administrador</div>
+        </div>
+        <span class="badge-admin hidden" id="sidebar-badge">ADM</span>
+      </div>
+      <div class="flex gap-8" style="padding:0 4px">
+        <button class="theme-toggle-btn" id="theme-toggle" onclick="toggleTheme()" title="Modo escuro"></button>
+        <button class="btn btn-ghost btn-sm" style="flex:1" onclick="logout()">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Sair
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main-content">
+    <header class="page-header">
+      <div class="flex items-center gap-12">
+        <button class="hamburger" id="hamburger" onclick="openSidebar()" aria-label="Menu">
+          <span></span><span></span><span></span>
+        </button>
+        <div class="page-title-group">
+          <div class="page-title">Administração</div>
+          <div class="page-subtitle">Gerenciar usuários e conta do administrador</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="page-body">
+      <div id="alert-global"></div>
+
+      <!-- Usuários -->
+      <div class="card mb-24">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Usuários</div>
+            <div class="card-subtitle">Libere, bloqueie ou exclua contas de acesso</div>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="carregarUsuarios()">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+            Atualizar
+          </button>
+        </div>
+        <div id="usuarios-container" style="padding:0">
+          <div class="empty-state">
+            <div class="empty-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+            </div>
+            <div class="empty-title">Carregando usuários…</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Minha Conta -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Minha Conta</div>
+            <div class="card-subtitle">Altere seu e-mail ou senha de administrador</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div id="alert-conta"></div>
+          <form onsubmit="salvarConta(event)">
+            <div class="grid grid-2">
+              <div class="form-group">
+                <label for="conta-email">Novo e-mail <span class="label-hint">(deixe em branco para não alterar)</span></label>
+                <input type="email" id="conta-email" placeholder="novo@email.com.br" autocomplete="email">
+              </div>
+              <div class="form-group">
+                <label for="conta-senha">Nova senha <span class="label-hint">(deixe em branco para não alterar)</span></label>
+                <input type="password" id="conta-senha" placeholder="••••••••" autocomplete="new-password">
+              </div>
+            </div>
+            <div class="flex justify-end mt-8">
+              <button type="submit" class="btn btn-primary" id="btn-conta">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                Salvar alterações
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- Modal de confirmação -->
+<div id="modal-overlay" class="hidden" style="position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:200;display:flex;align-items:center;justify-content:center">
+  <div class="card" style="width:420px;max-width:90vw;box-shadow:0 20px 60px rgba(15,23,42,.25)">
+    <div class="card-header">
+      <div class="card-title" id="modal-title">Confirmar ação</div>
+    </div>
+    <div class="card-body">
+      <p id="modal-msg"></p>
+    </div>
+    <div class="card-footer flex justify-end gap-8">
+      <button class="btn btn-secondary" onclick="fecharModal()">Cancelar</button>
+      <button class="btn btn-danger" id="modal-confirm">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="auth.js"></script>
+<script src="theme.js"></script>
+<script src="admin.js"></script>
+<script>
+  requireAdmin();
+  initTheme();
+  initSidebar();
+  carregarUsuarios();
+
+  function openSidebar() {
+    document.getElementById('sidebar').classList.add('open');
+    document.getElementById('sidebar-overlay').classList.add('visible');
+  }
+  function closeSidebar() {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('sidebar-overlay').classList.remove('visible');
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ReformaSim — LC 214/2025</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* ── Tributo Cards ─── */
+    .tributo-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; margin-bottom: 32px; }
+    .tributo-card { border-radius: 16px; padding: 24px; border: 1px solid var(--border); position: relative; overflow: hidden; }
+    .tributo-card::before { content: ''; position: absolute; top: -40px; right: -40px; width: 120px; height: 120px; border-radius: 50%; opacity: .08; }
+    .tributo-cbs  { background: rgba(37,99,235,.05);  border-color: rgba(37,99,235,.2); }
+    .tributo-ibs  { background: rgba(16,185,129,.05); border-color: rgba(16,185,129,.2); }
+    .tributo-is   { background: rgba(245,158,11,.05); border-color: rgba(245,158,11,.2); }
+    .tributo-cbs::before  { background: #2563EB; }
+    .tributo-ibs::before  { background: #10B981; }
+    .tributo-is::before   { background: #F59E0B; }
+    .tributo-sigla { font-family: 'Poppins',sans-serif; font-size: 2rem; font-weight: 700; margin-bottom: 4px; }
+    .tributo-cbs .tributo-sigla  { color: #2563EB; }
+    .tributo-ibs .tributo-sigla  { color: #10B981; }
+    .tributo-is  .tributo-sigla  { color: #F59E0B; }
+    .tributo-nome { font-size: .875rem; font-weight: 600; color: var(--text); margin-bottom: 10px; }
+    .tributo-desc { font-size: .8125rem; color: var(--text-secondary); line-height: 1.6; }
+    .tributo-badge { display: inline-flex; padding: 2px 10px; border-radius: 20px; font-size: .6875rem; font-weight: 700; margin-top: 12px; text-transform: uppercase; letter-spacing: .05em; }
+    .tributo-cbs .tributo-badge  { background: rgba(37,99,235,.12);  color: #1D4ED8; }
+    .tributo-ibs .tributo-badge  { background: rgba(16,185,129,.12); color: #059669; }
+    .tributo-is  .tributo-badge  { background: rgba(245,158,11,.12); color: #D97706; }
+
+    /* ── Substituição Table ─── */
+    .sub-row-header td { font-weight: 700; background: var(--background); font-size: .8125rem; }
+
+    /* ── Split Payment Diagram ─── */
+    .split-flow { display: flex; align-items: center; gap: 0; flex-wrap: wrap; margin: 24px 0; }
+    .split-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px 20px; text-align: center; flex: 1; min-width: 140px;
+    }
+    .split-box-icon { font-size: 1.5rem; margin-bottom: 6px; }
+    .split-box-label { font-size: .8125rem; font-weight: 600; color: var(--text); }
+    .split-box-sub   { font-size: .75rem; color: var(--text-secondary); margin-top: 3px; }
+    .split-arrow { color: var(--primary); font-size: 1.25rem; padding: 0 8px; font-weight: 700; flex-shrink: 0; }
+    .split-box-federal { border-color: rgba(37,99,235,.3); background: rgba(37,99,235,.04); }
+    .split-box-state   { border-color: rgba(16,185,129,.3); background: rgba(16,185,129,.04); }
+    .split-box-muni    { border-color: rgba(245,158,11,.3); background: rgba(245,158,11,.04); }
+    .split-destinations { display: flex; flex-direction: column; gap: 8px; flex: 2; }
+
+    /* ── Timeline ─── */
+    .timeline { position: relative; padding-left: 32px; }
+    .timeline::before { content: ''; position: absolute; left: 10px; top: 0; bottom: 0; width: 2px; background: var(--border); }
+    .timeline-item { position: relative; padding-bottom: 28px; }
+    .timeline-item:last-child { padding-bottom: 0; }
+    .timeline-dot {
+      position: absolute; left: -28px; top: 4px;
+      width: 18px; height: 18px; border-radius: 50%;
+      background: var(--primary); border: 3px solid var(--surface);
+      box-shadow: 0 0 0 2px var(--primary);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .timeline-dot.active { background: #10B981; box-shadow: 0 0 0 2px #10B981; }
+    .timeline-dot.future { background: var(--gray); box-shadow: 0 0 0 2px var(--gray); }
+    .timeline-year { font-family: 'Poppins',sans-serif; font-weight: 700; font-size: 1rem; color: var(--primary); margin-bottom: 4px; }
+    .timeline-year.active { color: #10B981; }
+    .timeline-year.future { color: var(--gray); }
+    .timeline-title { font-weight: 600; font-size: .9375rem; color: var(--text); margin-bottom: 6px; }
+    .timeline-desc { font-size: .875rem; color: var(--text-secondary); line-height: 1.6; }
+    .timeline-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .timeline-tag { font-size: .6875rem; font-weight: 600; padding: 2px 8px; border-radius: 4px; text-transform: uppercase; letter-spacing: .04em; }
+    .tag-extintos { background: rgba(239,68,68,.1); color: #DC2626; }
+    .tag-novos    { background: rgba(16,185,129,.1); color: #059669; }
+    .tag-transicao { background: rgba(37,99,235,.1); color: #1D4ED8; }
+    .tag-pleno    { background: rgba(15,23,42,.08); color: var(--navy); }
+
+    /* ── Isenções Grid ─── */
+    .isencoes-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .isencao-item {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 14px 16px; border-radius: 10px;
+      background: var(--background); border: 1px solid var(--border);
+    }
+    .isencao-emoji { font-size: 1.25rem; flex-shrink: 0; line-height: 1.3; }
+    .isencao-nome  { font-size: .875rem; font-weight: 600; color: var(--text); }
+    .isencao-desc  { font-size: .75rem; color: var(--text-secondary); margin-top: 2px; line-height: 1.4; }
+
+    /* ── Dark mode adjustments ─── */
+    [data-theme="dark"] .tributo-card { background: var(--surface) !important; }
+    [data-theme="dark"] .isencao-item { background: var(--surface); }
+    [data-theme="dark"] .split-box    { background: var(--surface); }
+    [data-theme="dark"] .split-box-federal { background: rgba(37,99,235,.08); }
+    [data-theme="dark"] .split-box-state   { background: rgba(16,185,129,.08); }
+    [data-theme="dark"] .split-box-muni    { background: rgba(245,158,11,.08); }
+
+    @media (max-width: 900px) {
+      .tributo-grid  { grid-template-columns: 1fr; }
+      .isencoes-grid { grid-template-columns: 1fr 1fr; }
+      .split-flow    { flex-direction: column; gap: 8px; align-items: stretch; }
+      .split-arrow   { transform: rotate(90deg); text-align: center; }
+    }
+    @media (max-width: 480px) {
+      .isencoes-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+<div class="app-layout">
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">
+        <span class="logo-name">Reforma<span class="logo-name-sim">Sim</span></span>
+      </div>
+      <div class="logo-slogan">Inteligência Tributária</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Principal</div>
+      <a href="index.html" class="nav-item">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+        Simulador
+      </a>
+      <a href="lei214.html" class="nav-item active">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        LC 214/2025
+      </a>
+      <div class="nav-section-label">Configuração</div>
+      <a href="admin.html" class="nav-item hidden" id="nav-admin">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Administração
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div class="user-avatar" id="sidebar-avatar">?</div>
+        <div class="user-info">
+          <div class="user-name" id="sidebar-nome">Usuário</div>
+          <div class="user-role" id="sidebar-role">Contador</div>
+        </div>
+        <span class="badge-admin hidden" id="sidebar-badge">ADM</span>
+      </div>
+      <div class="flex gap-8" style="padding:0 4px">
+        <button class="theme-toggle-btn" id="theme-toggle" onclick="toggleTheme()" title="Modo escuro"></button>
+        <button class="btn btn-ghost btn-sm" style="flex:1" onclick="logout()">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Sair
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main-content">
+    <header class="page-header">
+      <div class="flex items-center gap-12">
+        <button class="hamburger" onclick="openSidebar()" aria-label="Menu"><span></span><span></span><span></span></button>
+        <div class="page-title-group">
+          <div class="page-title">LC 214/2025 — Reforma Tributária</div>
+          <div class="page-subtitle">Lei Complementar de 16 de janeiro de 2025</div>
+        </div>
+      </div>
+      <a href="https://www.planalto.gov.br/ccivil_03/leis/lcp/Lcp214.htm" target="_blank" class="btn btn-secondary btn-sm">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        Texto Oficial
+      </a>
+    </header>
+
+    <div class="page-body">
+
+      <!-- 1. Os 3 novos tributos -->
+      <div class="card mb-24">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Os 3 Novos Tributos</div>
+            <div class="card-subtitle">Criados pela EC 132/2023 e regulamentados pela LC 214/2025</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="tributo-grid">
+            <div class="tributo-card tributo-cbs">
+              <div class="tributo-sigla">CBS</div>
+              <div class="tributo-nome">Contribuição sobre Bens e Serviços</div>
+              <div class="tributo-desc">Tributo federal não cumulativo que substitui o PIS e a COFINS. Incide sobre receita bruta de todas as operações. Empresas do Lucro Real e Presumido recuperam crédito integral nas aquisições.</div>
+              <span class="tributo-badge">Federal</span>
+            </div>
+            <div class="tributo-card tributo-ibs">
+              <div class="tributo-sigla">IBS</div>
+              <div class="tributo-nome">Imposto sobre Bens e Serviços</div>
+              <div class="tributo-desc">Tributo subnacional que unifica ICMS (estadual) e ISS (municipal) em um único imposto administrado pelo Comitê Gestor do IBS. Totalmente não cumulativo com aproveitamento amplo de créditos.</div>
+              <span class="tributo-badge">Estadual + Municipal</span>
+            </div>
+            <div class="tributo-card tributo-is">
+              <div class="tributo-sigla">IS</div>
+              <div class="tributo-nome">Imposto Seletivo</div>
+              <div class="tributo-desc">Imposto federal incidente sobre bens e serviços considerados prejudiciais à saúde ou ao meio ambiente: cigarros, bebidas alcoólicas, veículos, minérios, etc. Não gera crédito para o comprador.</div>
+              <span class="tributo-badge">Federal · Extrafiscal</span>
+            </div>
+          </div>
+
+          <!-- Tabela de substituição -->
+          <div class="card-title mb-16">Tabela de Substituição de Tributos</div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tributo Extinto</th>
+                  <th>Esfera</th>
+                  <th>Substituto</th>
+                  <th>Regime Afetado</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>PIS</strong> — Programa de Integração Social</td><td>Federal</td><td><span class="badge badge-primary">CBS</span></td><td>Lucro Real, LP, Simples</td></tr>
+                <tr><td><strong>COFINS</strong> — Contribuição para Financiamento da Seguridade</td><td>Federal</td><td><span class="badge badge-primary">CBS</span></td><td>Lucro Real, LP, Simples</td></tr>
+                <tr><td><strong>IPI</strong> — Imposto sobre Produtos Industrializados</td><td>Federal</td><td><span class="badge badge-warning">IS</span> (parcial)</td><td>Indústria</td></tr>
+                <tr><td><strong>ICMS</strong> — Imposto s/ Circulação de Mercadorias</td><td>Estadual</td><td><span class="badge badge-success">IBS</span></td><td>Todos</td></tr>
+                <tr><td><strong>ISS</strong> — Imposto sobre Serviços</td><td>Municipal</td><td><span class="badge badge-success">IBS</span></td><td>Serviços, Simples</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Split Payment -->
+      <div class="card mb-24">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Split Payment — Pagamento Fracionado</div>
+            <div class="card-subtitle">O imposto é retido automaticamente pelo sistema financeiro no momento do pagamento</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="alert alert-info mb-24">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" style="flex-shrink:0;margin-top:1px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <span>Com o Split Payment, o comprador paga normalmente e o banco divide automaticamente: parte vai para o vendedor, parte diretamente para o governo. Elimina a sonegação e reduz a necessidade de auditoria.</span>
+          </div>
+
+          <div class="split-flow">
+            <div class="split-box">
+              <div class="split-box-icon">🏢</div>
+              <div class="split-box-label">Comprador</div>
+              <div class="split-box-sub">Paga o valor total</div>
+            </div>
+            <div class="split-arrow">→</div>
+            <div class="split-box">
+              <div class="split-box-icon">🏦</div>
+              <div class="split-box-label">Sistema Financeiro</div>
+              <div class="split-box-sub">Divide automaticamente</div>
+            </div>
+            <div class="split-arrow">→</div>
+            <div class="split-destinations">
+              <div class="split-box split-box-federal">
+                <div class="split-box-label" style="color:#1D4ED8">Receita Federal</div>
+                <div class="split-box-sub">CBS — parcela federal</div>
+              </div>
+              <div class="split-box split-box-state">
+                <div class="split-box-label" style="color:#059669">Estado</div>
+                <div class="split-box-sub">IBS — parcela estadual</div>
+              </div>
+              <div class="split-box split-box-muni">
+                <div class="split-box-label" style="color:#D97706">Município</div>
+                <div class="split-box-sub">IBS — parcela municipal</div>
+              </div>
+            </div>
+            <div class="split-arrow">→</div>
+            <div class="split-box">
+              <div class="split-box-icon">🏪</div>
+              <div class="split-box-label">Vendedor</div>
+              <div class="split-box-sub">Recebe o valor líquido</div>
+            </div>
+          </div>
+
+          <div class="grid grid-3 mt-24">
+            <div style="padding:16px;border-radius:10px;background:rgba(16,185,129,.06);border:1px solid rgba(16,185,129,.2)">
+              <div style="font-weight:600;color:#059669;margin-bottom:6px">✓ Vantagens</div>
+              <ul style="font-size:.875rem;color:var(--text-secondary);line-height:1.8;padding-left:16px">
+                <li>Elimina sonegação fiscal</li>
+                <li>Reduz custo de conformidade</li>
+                <li>Créditos disponíveis imediatamente</li>
+                <li>Menor contencioso tributário</li>
+              </ul>
+            </div>
+            <div style="padding:16px;border-radius:10px;background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.2)">
+              <div style="font-weight:600;color:#D97706;margin-bottom:6px">⚠ Atenção</div>
+              <ul style="font-size:.875rem;color:var(--text-secondary);line-height:1.8;padding-left:16px">
+                <li>Impacto no fluxo de caixa</li>
+                <li>Necessidade de sistemas integrados</li>
+                <li>Adaptação dos ERPs e bancos</li>
+                <li>Período de transição 2026–2033</li>
+              </ul>
+            </div>
+            <div style="padding:16px;border-radius:10px;background:rgba(37,99,235,.06);border:1px solid rgba(37,99,235,.2)">
+              <div style="font-weight:600;color:#1D4ED8;margin-bottom:6px">📋 Mecanismo</div>
+              <ul style="font-size:.875rem;color:var(--text-secondary);line-height:1.8;padding-left:16px">
+                <li>NF-e / NFS-e com destaque CBS/IBS</li>
+                <li>Banco interpreta a nota fiscal</li>
+                <li>Distribuição automática em D+0</li>
+                <li>Comitê Gestor do IBS coordena</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Cronograma -->
+      <div class="card mb-24">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Cronograma de Transição 2026–2033</div>
+            <div class="card-subtitle">Período de transição gradual com extinção total dos tributos antigos em 2033</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="timeline">
+
+            <div class="timeline-item">
+              <div class="timeline-dot active"></div>
+              <div class="timeline-year active">2026</div>
+              <div class="timeline-title">Alíquotas-teste e início CBS</div>
+              <div class="timeline-desc">CBS é cobrada com alíquota reduzida de 0,9% (teste). IBS começa com alíquota simbólica de 0,1% (estadual + municipal). PIS/COFINS ainda vigoram integralmente. Empresas recebem crédito equivalente ao CBS pago.</div>
+              <div class="timeline-tags">
+                <span class="timeline-tag tag-novos">CBS 0,9%</span>
+                <span class="timeline-tag tag-novos">IBS 0,1%</span>
+                <span class="timeline-tag tag-transicao">Teste</span>
+              </div>
+            </div>
+
+            <div class="timeline-item">
+              <div class="timeline-dot"></div>
+              <div class="timeline-year">2027–2028</div>
+              <div class="timeline-title">CBS entra em vigor pleno — PIS/COFINS extintos</div>
+              <div class="timeline-desc">A CBS substitui definitivamente o PIS e a COFINS em sua alíquota plena. IBS começa subindo gradualmente (fase 1). O IPI é reduzido em setores não afetados pela ZFM.</div>
+              <div class="timeline-tags">
+                <span class="timeline-tag tag-novos">CBS Plena</span>
+                <span class="timeline-tag tag-extintos">PIS Extinto</span>
+                <span class="timeline-tag tag-extintos">COFINS Extinta</span>
+              </div>
+            </div>
+
+            <div class="timeline-item">
+              <div class="timeline-dot"></div>
+              <div class="timeline-year">2029–2032</div>
+              <div class="timeline-title">Redução gradual do ICMS e ISS</div>
+              <div class="timeline-desc">IBS sobe progressivamente (10% → 25% → 50% → 75% das alíquotas plenas). As alíquotas estaduais de ICMS e municipais de ISS são reduzidas na mesma proporção, evitando bitributação.</div>
+              <div class="timeline-tags">
+                <span class="timeline-tag tag-transicao">IBS Crescente</span>
+                <span class="timeline-tag tag-extintos">ICMS Reduzindo</span>
+                <span class="timeline-tag tag-extintos">ISS Reduzindo</span>
+              </div>
+            </div>
+
+            <div class="timeline-item">
+              <div class="timeline-dot future"></div>
+              <div class="timeline-year future">2033</div>
+              <div class="timeline-title">Sistema novo completamente implantado</div>
+              <div class="timeline-desc">ICMS e ISS extintos em sua totalidade. IBS entra em vigor pleno. O Brasil passa a operar com apenas 3 tributos sobre consumo: CBS, IBS e IS. Fim do período de transição.</div>
+              <div class="timeline-tags">
+                <span class="timeline-tag tag-pleno">IBS Pleno</span>
+                <span class="timeline-tag tag-extintos">ICMS Extinto</span>
+                <span class="timeline-tag tag-extintos">ISS Extinto</span>
+                <span class="timeline-tag tag-novos">Sistema Novo</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Isenções -->
+      <div class="card mb-24">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Isenções e Reduções de Alíquota</div>
+            <div class="card-subtitle">Setores com alíquota zero ou reduzida de CBS e IBS (art. 9º a 26 da LC 214/2025)</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="isencoes-grid">
+            <div class="isencao-item">
+              <span class="isencao-emoji">🛒</span>
+              <div>
+                <div class="isencao-nome">Cesta Básica Nacional</div>
+                <div class="isencao-desc">Alíquota zero em alimentos como arroz, feijão, carne, leite, óleos vegetais, trigo, farinha e outros definidos pela PNAE.</div>
+              </div>
+            </div>
+            <div class="isencao-item">
+              <span class="isencao-emoji">💊</span>
+              <div>
+                <div class="isencao-nome">Medicamentos</div>
+                <div class="isencao-desc">Alíquota zero ou 60% de redução para medicamentos registrados na ANVISA, incluindo genéricos e biosimilares essenciais.</div>
+              </div>
+            </div>
+            <div class="isencao-item">
+              <span class="isencao-emoji">🎓</span>
+              <div>
+                <div class="isencao-nome">Educação</div>
+                <div class="isencao-desc">Reduções de até 60% para serviços educacionais: escolas, universidades, cursos técnicos e de idiomas credenciados pelo MEC.</div>
+              </div>
+            </div>
+            <div class="isencao-item">
+              <span class="isencao-emoji">🏥</span>
+              <div>
+                <div class="isencao-nome">Saúde</div>
+                <div class="isencao-desc">Redução de 60% para planos de saúde e serviços médicos, hospitalares e laboratoriais prestados por entidades credenciadas.</div>
+              </div>
+            </div>
+            <div class="isencao-item">
+              <span class="isencao-emoji">🚌</span>
+              <div>
+                <div class="isencao-nome">Transporte Coletivo</div>
+                <div class="isencao-desc">Alíquota zero para transporte público de passageiros: ônibus, metrô, trem, van e embarcações de transporte coletivo urbano.</div>
+              </div>
+            </div>
+            <div class="isencao-item">
+              <span class="isencao-emoji">🌾</span>
+              <div>
+                <div class="isencao-nome">Agropecuária</div>
+                <div class="isencao-desc">Alíquota zero para produtos agropecuários não processados destinados à alimentação humana ou animal, insumos e defensivos agrícolas.</div>
+              </div>
+            </div>
+            <div class="isencao-item">
+              <span class="isencao-emoji">🏡</span>
+              <div>
+                <div class="isencao-nome">Imóveis Residenciais</div>
+                <div class="isencao-desc">Redução de 50% para aquisição de imóveis residenciais e locação de imóveis para moradia, com regras específicas por faixa de valor.</div>
+              </div>
+            </div>
+            <div class="isencao-item">
+              <span class="isencao-emoji">♻️</span>
+              <div>
+                <div class="isencao-nome">Reciclagem e Meio Ambiente</div>
+                <div class="isencao-desc">Redução de 60% para serviços de saneamento, gestão de resíduos sólidos e produção de energia a partir de fontes renováveis.</div>
+              </div>
+            </div>
+            <div class="isencao-item">
+              <span class="isencao-emoji">🛡️</span>
+              <div>
+                <div class="isencao-nome">Zona Franca de Manaus</div>
+                <div class="isencao-desc">Preservação integral dos benefícios fiscais da ZFM (art. 92-A CF). Diferenciação permanente garantida constitucionalmente.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. Princípios -->
+      <div class="card mb-24">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Princípios do Novo Sistema Tributário</div>
+            <div class="card-subtitle">Fundamentos que guiam a reforma — arts. 1º ao 8º da LC 214/2025</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="isencoes-grid">
+            <div class="isencao-item">
+              <span class="isencao-emoji">🎯</span>
+              <div>
+                <div class="isencao-nome">Princípio do Destino</div>
+                <div class="isencao-desc">A tributação ocorre no local de consumo, não de produção. O IBS é recolhido na UF e município do consumidor, corrigindo a guerra fiscal entre estados e municípios.</div>
+              </div>
+            </div>
+            <div class="isencao-item">
+              <span class="isencao-emoji">🔄</span>
+              <div>
+                <div class="isencao-nome">Não Cumulatividade Plena</div>
+                <div class="isencao-desc">CBS e IBS garantem aproveitamento integral de crédito em toda a cadeia produtiva. Qualquer insumo ou serviço tributado gera crédito. Elimina completamente o efeito cascata dos tributos extintos.</div>
+              </div>
+            </div>
+            <div class="isencao-item">
+              <span class="isencao-emoji">🔍</span>
+              <div>
+                <div class="isencao-nome">Transparência Tributária</div>
+                <div class="isencao-desc">O valor efetivo de CBS e IBS deve ser destacado em cada NF-e e NFS-e. Pela primeira vez, o consumidor saberá exatamente quanto de imposto está embutido em cada produto ou serviço.</div>
+              </div>
+            </div>
+            <div class="isencao-item">
+              <span class="isencao-emoji">🗺️</span>
+              <div>
+                <div class="isencao-nome">Uniformidade Nacional</div>
+                <div class="isencao-desc">Uma única base de cálculo, uma única alíquota de referência do IBS e uma única alíquota de CBS para todo o Brasil. Fim do mosaico de 27 legislações estaduais do ICMS e 5.570 legislações municipais do ISS.</div>
+              </div>
+            </div>
+            <div class="isencao-item">
+              <span class="isencao-emoji">⚖️</span>
+              <div>
+                <div class="isencao-nome">Neutralidade Econômica</div>
+                <div class="isencao-desc">O sistema tributário não deve interferir nas decisões de compra, investimento ou estrutura da cadeia produtiva. A carga efetiva deve ser idêntica independente do setor ou do modelo societário.</div>
+              </div>
+            </div>
+            <div class="isencao-item">
+              <span class="isencao-emoji">⚡</span>
+              <div>
+                <div class="isencao-nome">Simplicidade e Eficiência</div>
+                <div class="isencao-desc">De 5 tributos complexos (PIS, COFINS, ICMS, ISS, IPI) para 3 padronizados (CBS, IBS, IS). Estimativas do Banco Mundial apontam redução de até 70% nas horas anuais gastas com compliance tributário.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. Link Oficial -->
+      <div class="card">
+        <div class="card-body" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px">
+          <div>
+            <div class="card-title mb-4">Texto Integral da Lei</div>
+            <p class="text-sm">Lei Complementar n.º 214, de 16 de janeiro de 2025 — publicada no Diário Oficial da União.</p>
+          </div>
+          <a href="https://www.planalto.gov.br/ccivil_03/leis/lcp/Lcp214.htm" target="_blank" class="btn btn-primary">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            Acessar no Planalto.gov.br
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script src="config.js"></script>
+<script src="auth.js"></script>
+<script src="theme.js"></script>
+<script src="chat.js"></script>
+<script>
+  requireAuth();
+  initTheme();
+  initSidebar();
+
+  function openSidebar() {
+    document.getElementById('sidebar').classList.add('open');
+    document.getElementById('sidebar-overlay').classList.add('visible');
+  }
+  function closeSidebar() {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('sidebar-overlay').classList.remove('visible');
+  }
+</script>
+</body>
+</html>

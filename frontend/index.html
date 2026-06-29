@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ReformaSim — Simulador</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Mobile overlay -->
+<div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+<div class="app-layout">
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">
+        <span class="logo-name">Reforma<span class="logo-name-sim">Sim</span></span>
+      </div>
+      <div class="logo-slogan">Inteligência Tributária</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Principal</div>
+      <a href="index.html" class="nav-item active">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+        Simulador
+      </a>
+      <a href="lei214.html" class="nav-item">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        LC 214/2025
+      </a>
+      <div class="nav-section-label">Configuração</div>
+      <a href="admin.html" class="nav-item hidden" id="nav-admin">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Administração
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div class="user-avatar" id="sidebar-avatar">?</div>
+        <div class="user-info">
+          <div class="user-name" id="sidebar-nome">Usuário</div>
+          <div class="user-role" id="sidebar-role">Contador</div>
+        </div>
+        <span class="badge-admin hidden" id="sidebar-badge">ADM</span>
+      </div>
+      <div class="flex gap-8" style="padding:0 4px">
+        <button class="theme-toggle-btn" id="theme-toggle" onclick="toggleTheme()" title="Modo escuro"></button>
+        <button class="btn btn-ghost btn-sm" style="flex:1" onclick="logout()">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Sair
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main-content">
+    <header class="page-header">
+      <div class="flex items-center gap-12">
+        <button class="hamburger" id="hamburger" onclick="openSidebar()" aria-label="Menu">
+          <span></span><span></span><span></span>
+        </button>
+        <div class="page-title-group">
+          <div class="page-title">Simulador de Impacto Tributário</div>
+          <div class="page-subtitle">LC 214/2025 — IBS · CBS · Imposto Seletivo</div>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="simular()" id="btn-simular">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        Simular
+      </button>
+    </header>
+
+    <div class="page-body">
+      <div id="alert-global"></div>
+
+      <!-- Formulário -->
+      <div class="card mb-24" id="form-card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Dados da Empresa e Parâmetros</div>
+            <div class="card-subtitle">Preencha os dados e ajuste as alíquotas antes de simular</div>
+          </div>
+          <div class="flex gap-8">
+            <button class="btn btn-secondary btn-sm" onclick="expandAll()">Expandir tudo</button>
+            <button class="btn btn-secondary btn-sm" onclick="collapseAll()">Recolher</button>
+          </div>
+        </div>
+        <div class="card-body">
+
+          <!-- Empresa -->
+          <div class="accordion" id="acc-empresa">
+            <div class="accordion-header open" onclick="toggleAccordion('empresa')">
+              <span class="accordion-title">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                Dados da Empresa
+              </span>
+              <span class="accordion-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><polyline points="6 9 12 15 18 9"/></svg></span>
+            </div>
+            <div class="accordion-body open" id="body-empresa">
+              <div class="form-group mb-16">
+                <label>Nome da Empresa</label>
+                <input type="text" id="nomeEmpresa" placeholder="Ex.: Empresa Modelo Ltda.">
+              </div>
+              <div class="grid grid-3 mb-16">
+                <div class="form-group">
+                  <label>Faturamento Produtos (R$)</label>
+                  <div class="input-group has-prefix"><span class="input-prefix">R$</span>
+                    <input type="number" id="fatProduto" value="0" min="0" step="1000">
+                  </div>
+                  <div class="fat-fmt" id="fmt-produto"></div>
+                </div>
+                <div class="form-group">
+                  <label>Faturamento Serviços (R$)</label>
+                  <div class="input-group has-prefix"><span class="input-prefix">R$</span>
+                    <input type="number" id="fatServico" value="0" min="0" step="1000">
+                  </div>
+                  <div class="fat-fmt" id="fmt-servico"></div>
+                </div>
+                <div class="form-group">
+                  <label>Faturamento Total</label>
+                  <input type="text" id="fatTotal" readonly tabindex="-1" class="fat-total-display">
+                </div>
+              </div>
+              <div class="grid grid-4">
+                <div class="form-group">
+                  <label>CMV (% fat. produtos)</label>
+                  <div class="input-group has-suffix"><input type="number" id="pctCmv" value="35" min="0" max="100" step="0.1"><span class="input-suffix">%</span></div>
+                </div>
+                <div class="form-group">
+                  <label>CSV (% fat. serviços)</label>
+                  <div class="input-group has-suffix"><input type="number" id="pctCsv" value="30" min="0" max="100" step="0.1"><span class="input-suffix">%</span></div>
+                </div>
+                <div class="form-group">
+                  <label>Despesas Operacionais <span class="label-hint" id="desp-hint">(% fat. total)</span></label>
+                  <div class="toggle-group mb-8">
+                    <button type="button" class="toggle-btn active" id="desp-pct-btn" onclick="toggleDesp('pct')">%</button>
+                    <button type="button" class="toggle-btn" id="desp-rs-btn" onclick="toggleDesp('rs')">R$</button>
+                  </div>
+                  <div id="desp-pct-wrap" class="input-group has-suffix"><input type="number" id="pctDespesas" value="15" min="0" max="100" step="0.1"><span class="input-suffix">%</span></div>
+                  <div id="desp-rs-wrap" class="input-group has-prefix hidden"><span class="input-prefix">R$</span><input type="number" id="valorDespesas" value="" min="0" step="1000"></div>
+                </div>
+                <div class="form-group">
+                  <label>Crédito IBS/CBS <span class="label-hint">(% das desp.)</span></label>
+                  <div class="input-group has-suffix"><input type="number" id="pctDirCredito" value="80" min="0" max="100" step="1"><span class="input-suffix">%</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Reforma -->
+          <div class="accordion" id="acc-reforma">
+            <div class="accordion-header open" onclick="toggleAccordion('reforma')">
+              <span class="accordion-title">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                Parâmetros da Reforma (IBS/CBS)
+              </span>
+              <span class="accordion-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><polyline points="6 9 12 15 18 9"/></svg></span>
+            </div>
+            <div class="accordion-body open" id="body-reforma">
+              <div class="grid grid-3">
+                <div class="form-group">
+                  <label>Alíquota IBS + CBS</label>
+                  <div class="input-group has-suffix"><input type="number" id="aliqIbsCbs" value="26.5" min="0" max="100" step="0.1"><span class="input-suffix">%</span></div>
+                </div>
+                <div class="form-group">
+                  <label>Extintos s/ Serviços e Despesas</label>
+                  <div class="input-group has-suffix"><input type="number" id="aliqExtintosServDesp" value="9.25" min="0" max="100" step="0.01"><span class="input-suffix">%</span></div>
+                </div>
+                <div class="form-group">
+                  <label>Extintos s/ CMV (ICMS)</label>
+                  <div class="input-group has-suffix"><input type="number" id="aliqExtitosCmv" value="12" min="0" max="100" step="0.1"><span class="input-suffix">%</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lucro Real -->
+          <div class="accordion" id="acc-lr">
+            <div class="accordion-header" onclick="toggleAccordion('lr')">
+              <span class="accordion-title"><span class="regime-tag regime-LR" style="font-size:.6rem">LR</span> Lucro Real</span>
+              <span class="accordion-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><polyline points="6 9 12 15 18 9"/></svg></span>
+            </div>
+            <div class="accordion-body" id="body-lr">
+              <div class="grid grid-2">
+                <div class="form-group">
+                  <label>Extintos s/ Receita (PIS+COFINS não-cumulativo)</label>
+                  <div class="input-group has-suffix"><input type="number" id="lrAliqExtintosReceita" value="9.25" min="0" max="100" step="0.01"><span class="input-suffix">%</span></div>
+                </div>
+                <div class="form-group">
+                  <label>IRPJ + CSLL (sobre lucro real)</label>
+                  <div class="input-group has-suffix"><input type="number" id="lrAliqIrpjCsll" value="34" min="0" max="100" step="0.1"><span class="input-suffix">%</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lucro Presumido -->
+          <div class="accordion" id="acc-lp">
+            <div class="accordion-header" onclick="toggleAccordion('lp')">
+              <span class="accordion-title"><span class="regime-tag regime-LP" style="font-size:.6rem">LP</span> Lucro Presumido</span>
+              <span class="accordion-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><polyline points="6 9 12 15 18 9"/></svg></span>
+            </div>
+            <div class="accordion-body" id="body-lp">
+              <div class="grid grid-3">
+                <div class="form-group">
+                  <label>Extintos s/ Receita (PIS+COFINS cumulativo)</label>
+                  <div class="input-group has-suffix"><input type="number" id="lpAliqExtintosReceita" value="3.65" min="0" max="100" step="0.01"><span class="input-suffix">%</span></div>
+                </div>
+                <div class="form-group">
+                  <label>% Presunção Produtos</label>
+                  <div class="input-group has-suffix"><input type="number" id="lpPctPresuncaoProd" value="8" min="0" max="100" step="0.1"><span class="input-suffix">%</span></div>
+                </div>
+                <div class="form-group">
+                  <label>% Presunção Serviços</label>
+                  <div class="input-group has-suffix"><input type="number" id="lpPctPresuncaoServ" value="32" min="0" max="100" step="0.1"><span class="input-suffix">%</span></div>
+                </div>
+                <div class="form-group">
+                  <label>Alíquota IRPJ</label>
+                  <div class="input-group has-suffix"><input type="number" id="lpAliqIrpj" value="15" min="0" max="100" step="0.1"><span class="input-suffix">%</span></div>
+                </div>
+                <div class="form-group">
+                  <label>Alíquota CSLL</label>
+                  <div class="input-group has-suffix"><input type="number" id="lpAliqCsll" value="9" min="0" max="100" step="0.1"><span class="input-suffix">%</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Simples c/ Crédito -->
+          <div class="accordion" id="acc-snc">
+            <div class="accordion-header" onclick="toggleAccordion('snc')">
+              <span class="accordion-title"><span class="regime-tag regime-SNC" style="font-size:.6rem">SNC</span> Simples Nacional — com Crédito</span>
+              <span class="accordion-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><polyline points="6 9 12 15 18 9"/></svg></span>
+            </div>
+            <div class="accordion-body" id="body-snc">
+              <div class="grid grid-4">
+                <div class="form-group"><label>Extintos s/ Receita (DAS)</label><div class="input-group has-suffix"><input type="number" id="snAliqExtintosReceita" value="3" min="0" max="100" step="0.01"><span class="input-suffix">%</span></div></div>
+                <div class="form-group"><label>DAS — IRPJ</label><div class="input-group has-suffix"><input type="number" id="snAliqIrpjDas" value="4.5" min="0" max="100" step="0.01"><span class="input-suffix">%</span></div></div>
+                <div class="form-group"><label>DAS — CSLL</label><div class="input-group has-suffix"><input type="number" id="snAliqCsllDas" value="1.5" min="0" max="100" step="0.01"><span class="input-suffix">%</span></div></div>
+                <div class="form-group"><label>DAS — CPP</label><div class="input-group has-suffix"><input type="number" id="snAliqCppDas" value="4" min="0" max="100" step="0.01"><span class="input-suffix">%</span></div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Simples s/ Crédito -->
+          <div class="accordion" id="acc-sns">
+            <div class="accordion-header" onclick="toggleAccordion('sns')">
+              <span class="accordion-title"><span class="regime-tag regime-SNS" style="font-size:.6rem">SNS</span> Simples Nacional — sem Crédito</span>
+              <span class="accordion-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><polyline points="6 9 12 15 18 9"/></svg></span>
+            </div>
+            <div class="accordion-body" id="body-sns">
+              <div class="grid grid-3 mb-16">
+                <div class="form-group"><label>Extintos s/ Receita</label><div class="input-group has-suffix"><input type="number" id="snsAliqExtintosReceita" value="0" min="0" max="100" step="0.01"><span class="input-suffix">%</span></div></div>
+                <div class="form-group"><label>IBS/CBS dentro do DAS</label><div class="input-group has-suffix"><input type="number" id="snsAliqIbsCbsDas" value="26.5" min="0" max="100" step="0.1"><span class="input-suffix">%</span></div></div>
+                <div class="form-group"><label>IBS/CBS s/ Compras (custo)</label><div class="input-group has-suffix"><input type="number" id="snsAliqIbsCbsCompras" value="26.5" min="0" max="100" step="0.1"><span class="input-suffix">%</span></div></div>
+              </div>
+              <div class="grid grid-2">
+                <div class="form-group"><label>DAS — IRPJ</label><div class="input-group has-suffix"><input type="number" id="snsAliqIrpjDas" value="4.5" min="0" max="100" step="0.01"><span class="input-suffix">%</span></div></div>
+                <div class="form-group"><label>DAS — CSLL</label><div class="input-group has-suffix"><input type="number" id="snsAliqCsllDas" value="1.5" min="0" max="100" step="0.01"><span class="input-suffix">%</span></div></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+        <div class="card-footer flex justify-end">
+          <button class="btn btn-primary btn-lg" onclick="simular()" id="btn-simular2">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            Calcular Simulação
+          </button>
+        </div>
+      </div>
+
+      <!-- Resultados -->
+      <div id="resultados" class="hidden">
+
+        <!-- Cabeçalho visível apenas na impressão -->
+        <div class="print-only print-header">
+          <!-- Topo: logo + título -->
+          <div class="print-header-inner">
+            <div class="print-logo-area">
+              <strong style="font-family:'Poppins',sans-serif;font-size:1.25rem;letter-spacing:-.01em">
+                Reforma<span style="color:#10B981">Sim</span>
+              </strong>
+              <span class="print-header-sub">Simulação de Impacto Tributário — LC 214/2025</span>
+            </div>
+            <div style="text-align:right;font-size:.8125rem;color:#64748B">
+              <div><span class="print-label">Data:</span> <span id="print-data">—</span></div>
+            </div>
+          </div>
+
+          <!-- Dados da empresa -->
+          <div class="print-empresa-card">
+            <div class="print-empresa-titulo">Dados da Empresa</div>
+            <div class="print-empresa-grid">
+              <div class="print-campo">
+                <span class="print-campo-label">Nome da Empresa</span>
+                <span class="print-campo-valor" id="print-empresa">—</span>
+              </div>
+              <div class="print-campo">
+                <span class="print-campo-label">Faturamento Produtos</span>
+                <span class="print-campo-valor" id="print-fat-prod">—</span>
+              </div>
+              <div class="print-campo">
+                <span class="print-campo-label">Faturamento Serviços</span>
+                <span class="print-campo-valor" id="print-fat-serv">—</span>
+              </div>
+              <div class="print-campo">
+                <span class="print-campo-label">Faturamento Total</span>
+                <span class="print-campo-valor print-campo-destaque" id="print-fat">—</span>
+              </div>
+              <div class="print-campo">
+                <span class="print-campo-label">CMV (% s/ produtos)</span>
+                <span class="print-campo-valor" id="print-cmv">—</span>
+              </div>
+              <div class="print-campo">
+                <span class="print-campo-label">CSV (% s/ serviços)</span>
+                <span class="print-campo-valor" id="print-csv">—</span>
+              </div>
+              <div class="print-campo">
+                <span class="print-campo-label">Despesas Operacionais</span>
+                <span class="print-campo-valor" id="print-desp">—</span>
+              </div>
+              <div class="print-campo">
+                <span class="print-campo-label">Crédito IBS/CBS</span>
+                <span class="print-campo-valor" id="print-cred">—</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mb-24">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Resumo Comparativo — 4 Regimes</div>
+              <div class="card-subtitle">★ menor carga tributária &nbsp;·&nbsp; ♦ maior lucro líquido</div>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="window.print()">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+              Imprimir
+            </button>
+          </div>
+          <div class="card-body" style="padding:0">
+            <div class="table-wrapper" style="border-radius:0 0 16px 16px;border:none;border-top:1px solid var(--border)">
+              <table id="tabela-resumo"></table>
+            </div>
+          </div>
+        </div>
+        <div class="card mb-24">
+          <div class="card-header">
+            <div>
+              <div class="card-title">DRE por Regime — Antes e Depois da Reforma</div>
+              <div class="card-subtitle">Valores em R$ e % sobre o faturamento total</div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="dre-grid" id="dre-container"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script src="config.js"></script>
+<script src="auth.js"></script>
+<script src="theme.js"></script>
+<script src="app.js"></script>
+<script src="chat.js"></script>
+<script>
+  const fmtBR = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2 });
+  function updateFatTotal() {
+    const p = parseFloat(document.getElementById('fatProduto').value) || 0;
+    const s = parseFloat(document.getElementById('fatServico').value) || 0;
+    document.getElementById('fatTotal').value              = 'R$ ' + fmtBR.format(p + s);
+    document.getElementById('fmt-produto').textContent     = 'R$ ' + fmtBR.format(p);
+    document.getElementById('fmt-servico').textContent     = 'R$ ' + fmtBR.format(s);
+  }
+
+  requireAuth();
+  initTheme();
+  initSidebar();
+  updateFatTotal();
+  document.getElementById('fatProduto').addEventListener('input', updateFatTotal);
+  document.getElementById('fatServico').addEventListener('input', updateFatTotal);
+
+  function openSidebar() {
+    document.getElementById('sidebar').classList.add('open');
+    document.getElementById('sidebar-overlay').classList.add('visible');
+  }
+  function closeSidebar() {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('sidebar-overlay').classList.remove('visible');
+  }
+</script>
+</body>
+</html>

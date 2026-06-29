@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ReformaSim — Acesso</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* Login-only: theme toggle fixed top-right */
+    .login-theme-btn {
+      position: fixed; top: 16px; right: 16px; z-index: 50;
+      width: 36px; height: 36px; border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: all .15s;
+    }
+    .login-theme-btn:hover { color: var(--text); background: var(--background); }
+    .login-theme-btn svg { width: 16px; height: 16px; }
+  </style>
+</head>
+<body>
+<button class="login-theme-btn" id="theme-toggle" onclick="toggleTheme()" title="Mudar tema"></button>
+
+<div class="login-page">
+  <!-- Brand Side -->
+  <div class="login-brand">
+    <div class="login-brand-logo">
+      <span class="login-brand-name">Reforma<span style="color:#10B981">Sim</span></span>
+    </div>
+    <h1 class="login-brand-headline">
+      Transforme a <span>Reforma Tributária</span> em decisões inteligentes.
+    </h1>
+    <p class="login-brand-desc">
+      Simule o impacto da LC 214/2025 nos 4 regimes fiscais e descubra qual é o mais vantajoso para o seu cliente.
+    </p>
+    <div class="login-features">
+      <div class="login-feature">
+        <div class="feature-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.8)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+        </div>
+        DRE comparativa antes e depois da reforma
+      </div>
+      <div class="login-feature">
+        <div class="feature-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.8)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+        </div>
+        4 regimes: LR, LP, Simples c/ e s/ crédito
+      </div>
+      <div class="login-feature">
+        <div class="feature-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.8)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        Baseado na LC 214/2025 — IBS, CBS e IS
+      </div>
+    </div>
+  </div>
+
+  <!-- Form Panel -->
+  <div class="login-form-panel">
+    <div class="login-card">
+      <h2 class="login-card-title">Bem-vindo</h2>
+      <p class="login-card-subtitle">Entre ou crie sua conta para acessar o simulador.</p>
+
+      <div id="alert-box"></div>
+
+      <div class="tabs">
+        <button class="tab active" id="tab-login" onclick="showTab('login')">Entrar</button>
+        <button class="tab" id="tab-registro" onclick="showTab('registro')">Criar conta</button>
+      </div>
+
+      <!-- Login -->
+      <form id="form-login" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label for="l-email">E-mail</label>
+          <input type="email" id="l-email" placeholder="seu@email.com.br" required autocomplete="email">
+        </div>
+        <div class="form-group" style="margin-bottom:24px">
+          <label for="l-senha">Senha</label>
+          <input type="password" id="l-senha" placeholder="••••••••" required autocomplete="current-password">
+        </div>
+        <button type="submit" class="btn btn-primary btn-full btn-lg" id="btn-login">Entrar</button>
+      </form>
+
+      <!-- Registro -->
+      <form id="form-registro" class="hidden" onsubmit="handleRegistro(event)">
+        <div class="form-group">
+          <label for="r-nome">Nome completo</label>
+          <input type="text" id="r-nome" placeholder="Seu nome" required autocomplete="name">
+        </div>
+        <div class="form-group">
+          <label for="r-email">E-mail</label>
+          <input type="email" id="r-email" placeholder="seu@email.com.br" required autocomplete="email">
+        </div>
+        <div class="form-group" style="margin-bottom:24px">
+          <label for="r-senha">Senha <span class="label-hint">(mínimo 6 caracteres)</span></label>
+          <input type="password" id="r-senha" placeholder="••••••••" required autocomplete="new-password" minlength="6">
+        </div>
+        <button type="submit" class="btn btn-primary btn-full btn-lg" id="btn-registro">Criar conta</button>
+        <p class="text-xs text-secondary text-center mt-16">
+          Após o cadastro, seu acesso será liberado pelo administrador.
+        </p>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="auth.js"></script>
+<script src="theme.js"></script>
+<script>
+  initTheme();
+  if (getToken()) window.location.href = 'index.html';
+
+  function showTab(tab) {
+    document.getElementById('form-login').classList.toggle('hidden', tab !== 'login');
+    document.getElementById('form-registro').classList.toggle('hidden', tab !== 'registro');
+    document.getElementById('tab-login').classList.toggle('active', tab === 'login');
+    document.getElementById('tab-registro').classList.toggle('active', tab === 'registro');
+    document.getElementById('alert-box').innerHTML = '';
+  }
+
+  function showAlert(msg, type = 'error') {
+    document.getElementById('alert-box').innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
+  }
+
+  async function handleLogin(e) {
+    e.preventDefault();
+    const btn = document.getElementById('btn-login');
+    btn.innerHTML = '<span class="spinner"></span> Entrando…'; btn.disabled = true;
+    document.getElementById('alert-box').innerHTML = '';
+    try {
+      const res = await fetch(`${API}/api/auth/login`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: document.getElementById('l-email').value, senha: document.getElementById('l-senha').value })
+      });
+      if (res.ok) {
+        const d = await res.json();
+        localStorage.setItem('rs_token', d.token);
+        localStorage.setItem('rs_nome', d.nome);
+        localStorage.setItem('rs_isAdmin', d.isAdmin);
+        window.location.href = 'index.html';
+      } else if (res.status === 403) {
+        showAlert((await res.json()).erro || 'Conta aguardando liberação do administrador.');
+      } else { showAlert('E-mail ou senha inválidos.'); }
+    } catch { showAlert('Não foi possível conectar ao servidor. Verifique se a API está em execução.'); }
+    finally { btn.innerHTML = 'Entrar'; btn.disabled = false; }
+  }
+
+  async function handleRegistro(e) {
+    e.preventDefault();
+    const btn = document.getElementById('btn-registro');
+    btn.innerHTML = '<span class="spinner"></span> Criando conta…'; btn.disabled = true;
+    document.getElementById('alert-box').innerHTML = '';
+    try {
+      const res = await fetch(`${API}/api/auth/registrar`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nome: document.getElementById('r-nome').value, email: document.getElementById('r-email').value, senha: document.getElementById('r-senha').value })
+      });
+      const d = await res.json();
+      if (res.ok) { showAlert(d.mensagem, 'success'); showTab('login'); document.getElementById('form-registro').reset(); }
+      else { showAlert(d.erro || 'Erro ao criar conta.'); }
+    } catch { showAlert('Não foi possível conectar ao servidor.'); }
+    finally { btn.innerHTML = 'Criar conta'; btn.disabled = false; }
+  }
+</script>
+</body>
+</html>

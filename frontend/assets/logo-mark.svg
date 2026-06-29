@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="glow" cx="38%" cy="32%" r="58%">
+      <stop offset="0%" stop-color="#2563EB" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#0F172A" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="512" height="512" rx="88" fill="#0F172A"/>
+  <rect width="512" height="512" rx="88" fill="url(#glow)"/>
+
+  <!-- R letter com counter (evenodd) -->
+  <path fill="#2563EB" fill-rule="evenodd" d="
+    M 95 408
+    V 104
+    H 268
+    C 378 104 378 252 268 252
+    H 216
+    L 346 408
+    H 268
+    L 140 252
+    H 155
+    V 408
+    Z
+    M 155 164
+    H 260
+    C 315 164 315 242 260 242
+    H 155
+    Z
+  "/>
+
+  <!-- Linha de tendência verde (S / seta) -->
+  <path
+    d="M 115 392 C 192 326 282 244 385 146"
+    stroke="#10B981"
+    stroke-width="34"
+    fill="none"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Ponta da seta -->
+  <path d="M 368 124 L 412 112 L 398 154 Z" fill="#10B981"/>
+</svg>
